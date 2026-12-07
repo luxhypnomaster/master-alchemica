@@ -1,0 +1,3 @@
+# PRESENCE-01 / source candidate MA-CP-015
+Exact B0 cacf5637cfad064c7618540105af3ec375fc7918. Source-only scope lib/presence, test/presence, assets/presence, docs/reports/presence-01. No common changes, no artwork, no main, CI, build or Codex. Catalog empty by design. Actual completion comes only from player event or verified reduced-motion still.
+PRE-T01–13: source implementation and targeted test definitions provided; runtime tests, analyze, pub resolution, real media and device acceptance NOT_RUN. PRE-T05/09/10/11/12/13 physical evidence absent; no claim of visual PASS. Dependency video_player and asset declaration via CORE single writer; see INTEGRATION.md. Scope, immutable B0 and exact commit to be checked by Git readback after publication.

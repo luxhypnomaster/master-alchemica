@@ -1,0 +1,16 @@
+# PRESENCE-01 / MA-CP-015
+Source-only, exact B0 cacf5637cfad064c7618540105af3ec375fc7918.
+
+CORE integration (single writer):
+1. Add compatible video_player dependency via CORE pubspec and actual pub resolution. Do not invent lockfile. Adapter uses VideoPlayerController.asset, VideoPlayerValue.isCompleted, VideoPlayerOptions(mixWithOthers: true), ListenableBuilder. Verify resolved API on authorized toolchain.
+2. Declare assets/presence/manifest.json and each approved runtime asset path in CORE pubspec. Empty manifest is intentional. Closed originals stay outside public Git; do not broaden *.mp4 ignore.
+3. Before constructing DemoComposition, await loadPresenceCatalog() (absence returns empty); create one VideoClipPlayer, one PresenceController(catalog: catalog, player: player). Supply same controller as presence; presenceLayer: (_, phase) => PresenceLayer(controller: presence, player: player, phase: phase). CORE owns controller disposal via PresencePort; do not dispose player twice. Keep accepted mirror/store/clock and CORE watchdog as in §14.9.
+4. Opening context is visible + activity hidden; only workspace completed context is visible + idleHome. CORE owns transitions, fallback, epoch and watchdog. No fake completed result when assets absent. Reduced motion verifies the actual end still; separate accessible path, not video PASS.
+5. Opening uses fixed clean/fog still (no dynamic sigil data), no UI baked in; CORE removes MIRROR layer and presents this layer at opening. Same contain geometry for still and video. Artist aligns frames and provides portrait/landscape (or any safe variant). Empty catalog returns unavailable immediately, CORE shows static fallback, no subsequent idle playback. Final handoff appearance requires approved art/device.
+6. For activeWork/session use existing CORE noteInteraction(mode); workspace visibility / timestamps are sent by CORE. No direct data access. No network or audio. Do not change main/CI/build in this task.
+
+Manifest schema 1: clips list, each enabled record clipId, kind opening/idle/longIdle, weight positive int, durationMs 1000..6000 (opening 3000..6000), cooldownMs 0..3600000, approval approved/synthetic, variants with orientation portrait/landscape/any, assetPath local assets/presence/*.mp4, startStill/endStill local PNG/WebP, width/height positive. Optional source/license/revision/hash/contextTags metadata retained in manifest for traceability; kind defines runtime context for this DEMO. Idle start/end must match neutral opening end asset. One compatible opening per viewport, invalid/duplicate records omitted; no asset runtime hashing. Example (not active assets):
+```json
+{"schemaVersion":1,"clips":[{"clipId":"opening-v1","kind":"opening","enabled":true,"approval":"approved","durationMs":4500,"cooldownMs":0,"weight":1,"variants":[{"orientation":"portrait","assetPath":"assets/presence/opening/opening.mp4","startStill":"assets/presence/stills/fog.png","endStill":"assets/presence/stills/neutral.png","width":720,"height":1280}]}]}
+```
+Real asset existence/codec is not asserted. Optional idle failures quarantined until new epoch. Default timing 30–75 s, 45–120 s after completion, longIdle after 180 s; only eligible weights, no consecutive repeats where alternatives exist. One clock timer for waiting/idle watchdog; CORE owns opening watchdog.
