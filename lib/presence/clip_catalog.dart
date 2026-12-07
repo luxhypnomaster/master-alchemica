@@ -76,7 +76,10 @@ final class PresenceClip {
     for (final candidate in ClipKind.values) {
       if (candidate.name == kindName) kind = candidate;
     }
-    if (kind == null || (kind == ClipKind.opening && duration < 3000)) return null;
+    if (kind == null) return null;
+    if (kind == ClipKind.idle ? (duration < 2000 || duration > 5000) : duration < 3000) {
+      return null;
+    }
     final parsed = <ClipVariant>[];
     final seen = <String>{};
     for (final item in variants) {
