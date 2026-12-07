@@ -19,7 +19,7 @@ Map<String, dynamic> record(String id, String kind, {
     String orientation = 'portrait', String? asset, String? start}) => {
   'clipId': id, 'kind': kind, 'enabled': true, 'approval': 'synthetic',
   'weight': 1, 'durationMs': 4000, 'cooldownMs': 0,
-  'variants': [{
+  'variants': <Map<String, dynamic>>[{
     'orientation': orientation, 'assetPath': asset ?? 'assets/presence/$id.mp4',
     'startStill': start ?? (kind == 'opening' ? fog : neutral),
     'endStill': neutral, 'width': 720, 'height': 1280,
@@ -131,7 +131,7 @@ void main() {
   test('PRE-T01 exact orientation then any; no unapproved asset', () {
     final entry = record('open', 'opening', orientation: 'any');
     final variants = entry['variants'] as List;
-    variants.add({...((variants.first as Map).cast<String,dynamic>()),
+    variants.add(<String, dynamic>{...((variants.first as Map).cast<String,dynamic>()),
       'orientation': 'portrait'});
     final rejected = record('draft', 'idle')..['approval'] = 'draft';
     final c = catalog([entry, rejected]);
@@ -280,6 +280,17 @@ void main() {
       expect(r.clock.live, isEmpty);
     }
     expect(r.events.length, 100);
+  });
+  test('synthetic idle remains labelled with approved opening', () async {
+    final opening = record('open','opening')..['approval'] = 'approved';
+    final r = _Rig([opening, record('demo','idle')]);
+    addTearDown(r.close);
+    await r.reveal();
+    expect(r.controller.isSynthetic, isFalse);
+    r.clock.next();
+    expect(r.controller.isSynthetic, isTrue);
+    r.context(mode: PresenceActivityMode.activeWork);
+    expect(r.controller.isSynthetic, isFalse);
   });
   test('PRE-T13 reduced motion uses verified end still without playback or idle', () async {
     final r = _Rig([record('open','opening'), record('a','idle')]);

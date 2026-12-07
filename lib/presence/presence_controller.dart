@@ -20,6 +20,7 @@ final class PresenceController extends ChangeNotifier implements PresencePort {
   int _epoch = 0, _lastAttempt = 0, _generation = 0;
   bool _disposed = false, _revealed = false, _playingIdle = false;
   String? _still, _lastClip;
+  bool _idleSynthetic = false;
   Duration? _lastLong, _nextAllowed;
   final Set<String> _quarantined = {};
   final Map<String, Duration> _clipNext = {};
@@ -30,7 +31,7 @@ final class PresenceController extends ChangeNotifier implements PresencePort {
   bool get isIdlePlaying => _playingIdle;
   bool get isSynthetic {
     final view = _context?.viewport;
-    return view != null && (catalog.opening(view)?.synthetic ?? false);
+    return _idleSynthetic || (view != null && (catalog.opening(view)?.synthetic ?? false));
   }
 
   @override
@@ -47,6 +48,7 @@ final class PresenceController extends ChangeNotifier implements PresencePort {
     _timer = null;
     timer?.cancel();
     _playingIdle = false;
+    _idleSynthetic = false;
     player.stop();
   }
 
@@ -277,6 +279,7 @@ final class PresenceController extends ChangeNotifier implements PresencePort {
     if (selected.kind == ClipKind.longIdle) _lastLong = now;
     _clipNext[selected.id] = now + selected.cooldown;
     _playingIdle = true;
+    _idleSynthetic = selected.synthetic;
     final token = ++_generation;
     // One timer also bounds optional idle playback, including prepare.
     _timer = clock.schedule(selected.duration + const Duration(seconds: 2), () {
